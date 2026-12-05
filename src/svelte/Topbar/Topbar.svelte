@@ -8,6 +8,9 @@
     import Plus from "@lucide/svelte/icons/plus";
     import Settings from "@lucide/svelte/icons/settings";
     import Trash from "@lucide/svelte/icons/trash";
+    import Folder_Open from "@lucide/svelte/icons/folder-open";
+    import Chevron_Right from "@lucide/svelte/icons/chevron-right";
+    import Package from "@lucide/svelte/icons/package";
     import Package_Plus from "@lucide/svelte/icons/package-plus";
     import Package_Minus from "@lucide/svelte/icons/package-minus";
     import Package_Check from "@lucide/svelte/icons/package-check";
@@ -22,7 +25,8 @@
     import { settings, setSetting } from "../../ts/settings.svelte";
 
     let importInput: HTMLInputElement;
-    let openMenu = $state<"file" | "settings" | null>(null);
+    type Menu = "file" | "libraries" | "settings";
+    let openMenu = $state<Menu | null>(null);
     let current = $derived(settings());
     let projects = $state.raw<SavedProject[]>([]);
 
@@ -30,7 +34,7 @@
         projects = await listProjects().catch(() => []);
     }
 
-    function toggle(menu: "file" | "settings", e: MouseEvent) {
+    function toggle(menu: Menu, e: MouseEvent) {
         e.stopPropagation();
         openMenu = openMenu === menu ? null : menu;
         if (openMenu === "file") refreshProjects();
@@ -78,24 +82,37 @@
                     <hr />
                     <button onclick={exportSB3}><Cat size={14} /> SB3 Export</button>
                     <button onclick={exportSCSF}><Binary size={14} /> SCSF Binary Export</button>
-                    <hr />
-                    <button onclick={onAddLibrary}><Package_Plus size={14} /> Add library…</button>
-                    <button onclick={updateLibraries}><Refresh_Cw size={14} /> Update libraries</button>
-                    <button onclick={installLibraries}><Package_Check size={14} /> Install libraries</button>
-                    <button onclick={onRemoveLibrary}><Package_Minus size={14} /> Remove library…</button>
                     {#if projects.length > 0}
                         <hr />
-                        <div class="projects">
-                            {#each projects as project (project.id)}
-                                <div class="project" class:current={isCurrent(project.id)}>
-                                    <button class="name" title={project.name} onclick={() => { if (!isCurrent(project.id)) openProject(project); }}>
-                                        {isCurrent(project.id) ? Project.name : project.name}
-                                    </button>
-                                    <button class="danger" title="Delete project" onclick={(e) => onDelete(project, e)}><Trash size={12} /></button>
-                                </div>
-                            {/each}
+                        <div class="submenu">
+                            <button data-keep-open><Folder_Open size={14} /> Open project <Chevron_Right size={14} class="chevron" /></button>
+                            <nav class="contextMenu projects">
+                                {#each projects as project (project.id)}
+                                    <div class="project" class:current={isCurrent(project.id)}>
+                                        <button class="name" title={project.name} onclick={() => { if (!isCurrent(project.id)) openProject(project); }}>
+                                            {isCurrent(project.id) ? Project.name : project.name}
+                                        </button>
+                                        <button class="danger" title="Delete project" onclick={(e) => onDelete(project, e)}><Trash size={12} /></button>
+                                    </div>
+                                {/each}
+                            </nav>
                         </div>
                     {/if}
+                </nav>
+            {/if}
+        </div>
+        <div class="menuWrap">
+            <button onclick={(e) => toggle("libraries", e)} title="Libraries">
+                <Package size=16 />
+                Libraries
+            </button>
+            {#if openMenu === "libraries"}
+                <nav class="contextMenu">
+                    <button onclick={onAddLibrary}><Package_Plus size={14} /> Add…</button>
+                    <button onclick={onRemoveLibrary}><Package_Minus size={14} /> Remove…</button>
+                    <hr />
+                    <button onclick={installLibraries}><Package_Check size={14} /> Install</button>
+                    <button onclick={updateLibraries}><Refresh_Cw size={14} /> Update</button>
                 </nav>
             {/if}
         </div>

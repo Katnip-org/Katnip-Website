@@ -41,7 +41,29 @@ nav.contextMenu button.danger:hover {
     color: #fff;
 }
 
-nav.contextMenu div.projects {
+nav.contextMenu div.submenu {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+
+    > button .chevron {
+        margin-left: auto;
+    }
+
+    > nav.contextMenu {
+        position: absolute;
+        top: calc(-1 * var(--padding-min) - 1px);
+        /* step past the parent's padding so the borders meet */
+        left: calc(100% + var(--padding-min));
+        display: none;
+    }
+
+    &:hover > nav.contextMenu, &:focus-within > nav.contextMenu {
+        display: flex;
+    }
+}
+
+nav.contextMenu.projects {
     max-height: 12rem;
     overflow-y: auto;
 }
