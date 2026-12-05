@@ -81,7 +81,7 @@ export function exportSCSF() {
     URL.revokeObjectURL(a.href);
 }
 
-function mkdirp(root: FilesystemDirectory, segs: string[]): FilesystemDirectory {
+export function mkdirp(root: FilesystemDirectory, segs: string[]): FilesystemDirectory {
     let dir = root;
     for (const seg of segs) {
         let next = dir.files[seg];

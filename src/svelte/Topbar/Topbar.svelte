@@ -8,6 +8,11 @@
     import Plus from "@lucide/svelte/icons/plus";
     import Settings from "@lucide/svelte/icons/settings";
     import Trash from "@lucide/svelte/icons/trash";
+    import Package_Plus from "@lucide/svelte/icons/package-plus";
+    import Package_Minus from "@lucide/svelte/icons/package-minus";
+    import Package_Check from "@lucide/svelte/icons/package-check";
+    import Refresh_Cw from "@lucide/svelte/icons/refresh-cw";
+    import { addLibrary, installLibraries, removeLibrary, updateLibraries } from "../../ts/libraries";
     import logo from "../../assets/logo.svg";
     import "../../css/topbar.css";
     import "../../css/contextmenu.css";
@@ -37,6 +42,16 @@
         importInput.value = "";
     }
 
+    function onAddLibrary() {
+        const target = prompt("Add a library: an https:// URL to a .kpkg, or a path in this project to a .kpkg or library folder")?.trim();
+        if (target) addLibrary(target);
+    }
+
+    function onRemoveLibrary() {
+        const name = prompt("Remove which library? (its package name)")?.trim();
+        if (name) removeLibrary(name);
+    }
+
     async function onDelete(project: SavedProject, e: MouseEvent) {
         e.stopPropagation();
         if (!confirm(`Delete "${project.name}"? This can't be undone.`)) return;
@@ -63,6 +78,11 @@
                     <hr />
                     <button onclick={exportSB3}><Cat size={14} /> SB3 Export</button>
                     <button onclick={exportSCSF}><Binary size={14} /> SCSF Binary Export</button>
+                    <hr />
+                    <button onclick={onAddLibrary}><Package_Plus size={14} /> Add library…</button>
+                    <button onclick={updateLibraries}><Refresh_Cw size={14} /> Update libraries</button>
+                    <button onclick={installLibraries}><Package_Check size={14} /> Install libraries</button>
+                    <button onclick={onRemoveLibrary}><Package_Minus size={14} /> Remove library…</button>
                     {#if projects.length > 0}
                         <hr />
                         <div class="projects">

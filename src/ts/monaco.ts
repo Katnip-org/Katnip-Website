@@ -13,7 +13,7 @@ import { THEME_RULES, themeScope } from "./theme";
 import { loadWASM, OnigScanner, OnigString } from 'vscode-oniguruma';
 import { Registry, INITIAL, parseRawGrammar, type StateStack } from 'vscode-textmate';
 import onigWasmUrl from 'vscode-oniguruma/release/onig.wasm?url';
-import katnipGrammarUrl from '../language/katnip.tmLanguage.json?url';
+import katnipGrammarUrl from '@katnip-org/grammar/katnip.tmLanguage.json?url';
 import tomlGrammarUrl from '../language/toml.tmLanguage.json?url';
 
 const GRAMMARS: Record<string, string> = {
@@ -53,7 +53,7 @@ const LANGUAGES: {
     {
         id: "toml",
         scopeName: "source.toml",
-        extensions: [".toml"],
+        extensions: [".toml", ".lock"], // katnip.lock is TOML
         configuration: {
             comments: { lineComment: "#" },
             brackets: [
