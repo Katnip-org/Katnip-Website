@@ -8,6 +8,14 @@
     import FileIcon from "@lucide/svelte/icons/file";
     import ImageIcon from "@lucide/svelte/icons/image";
     import MusicIcon from "@lucide/svelte/icons/music";
+    import CatIcon from "@lucide/svelte/icons/cat";
+    import FileCodeIcon from "@lucide/svelte/icons/file-code";
+    import FileTextIcon from "@lucide/svelte/icons/file-text";
+    import FileCogIcon from "@lucide/svelte/icons/file-cog";
+    import FileLockIcon from "@lucide/svelte/icons/file-lock";
+    import FileBoxIcon from "@lucide/svelte/icons/file-box";
+    import BracesIcon from "@lucide/svelte/icons/braces";
+    import PackageIcon from "@lucide/svelte/icons/package";
 
     let { entry, parent, open = false, nested }: { entry: FilesystemEntry, parent?: FilesystemDirectory, open?: boolean, nested: number } = $props();
 
@@ -16,11 +24,13 @@
     const dropDir = $derived(entry.type === "directory" ? entry : parent);
 
     const ext = $derived(entry.name.split(".").pop()?.toLowerCase() ?? "");
-    const Icon = $derived(
-        (COSTUME_FORMATS as readonly string[]).includes(ext) ? ImageIcon
-        : (SOUND_FORMATS as readonly string[]).includes(ext) ? MusicIcon
-        : FileIcon
-    );
+    const BY_NAME: Record<string, typeof FileIcon> = { "main.knip": CatIcon, "katnip.toml": PackageIcon, "katnip.lock": FileLockIcon };
+    const BY_EXT: Record<string, typeof FileIcon> = {
+        knip: FileCodeIcon, json: BracesIcon, toml: FileCogIcon, txt: FileTextIcon, md: FileTextIcon, kpkg: FileBoxIcon,
+        ...Object.fromEntries(COSTUME_FORMATS.map((e) => [e, ImageIcon])),
+        ...Object.fromEntries(SOUND_FORMATS.map((e) => [e, MusicIcon])),
+    };
+    const Icon = $derived(BY_NAME[entry.name] ?? BY_EXT[ext] ?? FileIcon);
 
     $effect(() => {
         if (CodeEditorState.createEntryPath === entry.path) open = true;
