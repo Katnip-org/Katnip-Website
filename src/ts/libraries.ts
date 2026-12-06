@@ -106,6 +106,8 @@ async function run(label: string, command: (project: PkgProject) => Promise<void
 
 /** `katnip add`: an https:// .kpkg URL, or a path in the project to a .kpkg or a library folder (`--path`). */
 export function addLibrary(target: string) {
+    // A GitHub "blob" link is an HTML page without CORS; the raw file is the same .kpkg and allows CORS
+    target = target.replace(/^https:\/\/github\.com\/([^/]+\/[^/]+)\/blob\//, "https://raw.githubusercontent.com/$1/");
     const isUrl = /^[a-z]+:\/\//i.test(target);
     const relative = segments(target).join("/");
     const where: AddTarget = isUrl ? { source: target } : dirAt(`/${relative}`) ? { path: relative } : { source: relative };

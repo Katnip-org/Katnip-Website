@@ -158,7 +158,7 @@
                     </div>
                 </div>
             {/if}
-            {#each Object.values(entry.files) as file (file.path)}
+            {#each Object.values(entry.files).sort((a, b) => (a.type === b.type ? a.name.localeCompare(b.name, undefined, { numeric: true }) : a.type === "file" ? -1 : 1)) as file (file.path)}
                 <FSEntry entry={file} parent={entry} nested={nested+1} />
             {/each}
         </div>
